@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TestAI Suite - AI驱动的企业级测试工具集</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.21/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        /* 顶部导航 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .header .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .header .logo i {
+            font-size: 28px;
+        }
+
+        .header .subtitle {
+            font-size: 13px;
+            opacity: 0.9;
+            font-weight: normal;
+        }
+
+        .header .version {
+            font-size: 12px;
+            opacity: 0.8;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 10px;
+            border-radius: 12px;
+        }
+
+        /* 主布局 */
+        .main-container {
+            display: flex;
+            margin-top: 60px;
+            height: calc(100vh - 60px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid #e8e8e8;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            color: #999;
+            padding: 0 20px 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            font-size: 14px;
+        }
+
+        .menu-item:hover {
+            background: #f5f7fa;
+        }
+
+        .menu-item.active {
+            background: #f0f5ff;
+            border-left-color: #667eea;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .menu-item i {
+            width: 18px;
+            text-align: center;
+        }
+
+        .menu-item .badge {
+            margin-left: auto;
+            background: #52c41a;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+        }
+
+        .menu-item.disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .menu-item.disabled:hover {
+            background: none;
+        }
+
+        /* 主内容区 */
+        .content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1a1a1a;
+        }
+
+        .page-desc {
+            color: #666;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        /* 卡片 */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title i {
+            color: #667eea;
+        }
+
+        /* 表单 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-label .required {
+            color: #ff4d4f;
+            margin-left: 4px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            border: 1px solid #d9d9d9;
+        }
+
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* 结果区域 */
+        .result-section {
+            margin-top: 24px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .result-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .result-content {
+            background: #fafafa;
+            border: 1px solid #e8e8e8;
+            border-radius: 6px;
+            padding: 20px;
+            min-height: 300px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .result-content h1, .result-content h2, .result-content h3 {
+            margin: 16px 0 8px;
+        }
+
+        .result-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+        }
+
+        .result-content th, .result-content td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .result-content th {
+            background: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .result-content code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+        }
+
+        /* 加载动画 */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        /* 示例快捷按钮 */
+        .examples {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .example-tag {
+            padding: 4px 12px;
+            background: #f0f5ff;
+            color: #667eea;
+            border-radius: 16px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .example-tag:hover {
+            background: #d6e4ff;
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .stat-card .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .stat-card .stat-icon {
+            float: right;
+            font-size: 32px;
+            opacity: 0.3;
+        }
+
+        /* 欢迎页 */
+        .welcome {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .welcome-icon {
+            font-size: 80px;
+            color: #667eea;
+            margin-bottom: 24px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome p {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 32px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.15);
+        }
+
+        .feature-card .feature-icon {
+            font-size: 36px;
+            margin-bottom: 16px;
+            color: #667eea;
+        }
+
+        .feature-card h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .feature-card p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .feature-card .coming-soon {
+            font-size: 11px;
+            color: #faad14;
+            background: #fffbe6;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+
+        .feature-card .available {
+            font-size: 11px;
+            color: #52c41a;
+            background: #f6ffed;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航 -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <div>
+                    TestAI Suite
+                    <div class="subtitle">AI驱动的企业级测试工具集</div>
+                </div>
+            </div>
+            <div class="version">v1.0.0</div>
+        </div>
+
+        <!-- 主布局 -->
+        <div class="main-container">
+            <!-- 侧边栏 -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title">AI测试工具</div>
+                    <div class="menu-item active" @click="currentPage = 'req2case'">
+                        <i class="fas fa-file-alt"></i>
+                        需求转测试用例
+                        <span class="badge">NEW</span>
+                    </div>
+                    <div class="menu-item" :class="{active: currentPage === 'swagger2case'}" @click="currentPage = 'swagger2case'">
+                        <i class="fas fa-code"></i>
+                        Swagger转用例
+                        <span class="badge">NEW</span>
+                    </div>
+                    <div class="menu-item disabled">
+                        <i class="fas fa-magic"></i>
+                        测试用例调优
+                        <span style="margin-left:auto;font-size:11px;color:#ccc;">即将上线</span>
+                    </div>
+                    <div class="menu-item" :class="{active: currentPage === 'datagen'}" @click="currentPage = 'datagen'">
+                        <i class="fas fa-database"></i>
+                        测试数据生成
+                        <span class="badge">NEW</span>
+                    </div>
+                    <div class="menu-item disabled">
+                        <i class="fas fa-chart-pie"></i>
+                        测试报告总结
+                        <span style="margin-left:auto;font-size:11px;color:#ccc;">即将上线</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">测试框架</div>
+                    <div class="menu-item" :class="{active: currentPage === 'testrunner'}" @click="currentPage = 'testrunner'">
+                        <i class="fas fa-layer-group"></i>
+                        接口自动化框架
+                        <span class="badge">NEW</span>
+                    </div>
+                    <div class="menu-item disabled">
+                        <i class="fas fa-tachometer-alt"></i>
+                        性能测试平台
+                        <span style="margin-left:auto;font-size:11px;color:#ccc;">即将上线</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <div class="sidebar-title">知识库</div>
+                    <div class="menu-item disabled">
+                        <i class="fas fa-book"></i>
+                        测试综合知识库
+                        <span style="margin-left:auto;font-size:11px;color:#ccc;">即将上线</span>
+                    </div>
+                    <div class="menu-item" @click="currentPage = 'aimethod'">
+                        <i class="fas fa-lightbulb"></i>
+                        AI测试方法论
+                        <span style="margin-left:auto;font-size:11px;color:#52c41a;">可用</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 主内容区 -->
+            <div class="content">
+                <!-- 欢迎页 -->
+                <div v-if="currentPage === 'home'" class="welcome">
+                    <div class="welcome-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h1>欢迎使用 TestAI Suite</h1>
+                    <p>AI驱动的企业级测试工具集，让测试更智能、更高效</p>
+
+                    <div class="feature-grid">
+                        <div class="feature-card" @click="currentPage = 'req2case'">
+                            <div class="feature-icon"><i class="fas fa-file-alt"></i></div>
+                            <h3>需求转测试用例 <span class="available">可用</span></h3>
+                            <p>基于大模型技术，将需求文档自动转化为结构化、可执行的测试用例，覆盖功能、边界、异常等多个维度。</p>
+                        </div>
+                        <div class="feature-card" @click="currentPage = 'swagger2case'">
+                            <div class="feature-icon"><i class="fas fa-code"></i></div>
+                            <h3>Swagger转用例 <span class="available">可用</span></h3>
+                            <p>自动解析Swagger/OpenAPI文档，生成接口测试用例，覆盖正常、参数校验、异常、边界值等场景。</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-magic"></i></div>
+                            <h3>用例智能调优 <span class="coming-soon">即将上线</span></h3>
+                            <p>AI分析现有测试用例，识别冗余、补充遗漏、优化优先级，提升测试覆盖率和效率。</p>
+                        </div>
+                        <div class="feature-card" @click="currentPage = 'datagen'">
+                            <div class="feature-icon"><i class="fas fa-database"></i></div>
+                            <h3>测试数据生成 <span class="available">可用</span></h3>
+                            <p>智能生成各类测试数据，支持边界值、等价类、随机数据等多种策略，满足不同测试场景需求。</p>
+                        </div>
+                        <div class="feature-card" @click="currentPage = 'testrunner'">
+                            <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
+                            <h3>接口自动化框架 <span class="available">可用</span></h3>
+                            <p>企业级Pytest二次封装框架，统一请求/断言/日志，Web一键执行，自动生成Allure可视化报告。</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            <h3>性能测试平台 <span class="coming-soon">即将上线</span></h3>
+                            <p>基于Locust的分布式性能测试方案，支持多场景压测、实时监控、瓶颈分析和优化建议。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 需求转测试用例 -->
+                <div v-if="currentPage === 'req2case'">
+                    <h1 class="page-title">需求文档转测试用例</h1>
+                    <p class="page-desc">输入需求描述，AI自动生成结构化、可执行的测试用例</p>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-pen"></i>
+                            输入需求描述
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                需求内容 <span class="required">*</span>
+                            </label>
+                            <textarea
+                                v-model="requirement"
+                                placeholder="请粘贴或输入需求描述，例如：&#10;&#10;用户登录功能：&#10;1. 支持用户名+密码登录&#10;2. 支持手机号+验证码登录&#10;3. 连续5次登录失败锁定账号30分钟&#10;4. 记住密码功能"
+                            ></textarea>
+                            <div class="examples">
+                                <span class="example-tag" @click="fillExample('login')">用户登录</span>
+                                <span class="example-tag" @click="fillExample('order')">订单创建</span>
+                                <span class="example-tag" @click="fillExample('erp')">ERP采购单</span>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" @click="generateTestCases" :disabled="loading || !requirement.trim()">
+                                <i v-if="!loading" class="fas fa-magic"></i>
+                                <i v-else class="fas fa-spinner fa-spin"></i>
+                                {{ loading ? '生成中...' : '生成测试用例' }}
+                            </button>
+                            <button class="btn btn-secondary" @click="clearAll">
+                                <i class="fas fa-redo"></i>
+                                清空
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 结果区域 -->
+                    <div v-if="result || loading" class="card">
+                        <div class="result-header">
+                            <div class="result-title">
+                                <i class="fas fa-clipboard-list" style="color:#667eea;margin-right:8px;"></i>
+                                生成结果
+                            </div>
+                            <div v-if="result" class="btn-group">
+                                <button class="btn btn-secondary" @click="copyResult">
+                                    <i class="fas fa-copy"></i>
+                                    复制
+                                </button>
+                                <button class="btn btn-secondary" @click="downloadResult">
+                                    <i class="fas fa-download"></i>
+                                    下载Markdown
+                                </button>
+                            </div>
+                        </div>
+
+                        <div v-if="loading" class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">AI正在分析需求并生成测试用例，请稍候...</div>
+                        </div>
+
+                        <div v-else class="result-content" v-html="renderedResult"></div>
+                    </div>
+                </div>
+
+                <!-- Swagger转测试用例 -->
+                <div v-if="currentPage === 'swagger2case'">
+                    <h1 class="page-title">Swagger文档转测试用例</h1>
+                    <p class="page-desc">粘贴Swagger/OpenAPI JSON内容或输入文档URL，AI自动生成接口测试用例</p>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-code"></i>
+                            输入Swagger文档
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Swagger文档URL（可选）
+                            </label>
+                            <input
+                                type="text"
+                                v-model="swaggerUrl"
+                                placeholder="例如：http://localhost:8080/v2/api-docs"
+                                style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:14px;"
+                            >
+                            <div style="font-size:12px;color:#999;margin-top:4px;">输入URL后自动获取文档内容，也可以直接在下方粘贴JSON</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                Swagger JSON内容
+                            </label>
+                            <textarea
+                                v-model="swaggerContent"
+                                placeholder="请粘贴Swagger/OpenAPI JSON内容..."
+                                style="min-height: 250px; font-family: Consolas, monospace; font-size: 13px;"
+                            ></textarea>
+                            <div class="examples">
+                                <span class="example-tag" @click="fillSwaggerExample('petstore')">PetStore示例</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                指定接口（可选）
+                            </label>
+                            <input
+                                type="text"
+                                v-model="selectedApis"
+                                placeholder="留空则生成所有接口的用例，例如：POST /user/login, GET /user/{id}"
+                                style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:14px;"
+                            >
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" @click="generateSwaggerCases" :disabled="swaggerLoading || (!swaggerContent.trim() && !swaggerUrl.trim())">
+                                <i v-if="!swaggerLoading" class="fas fa-magic"></i>
+                                <i v-else class="fas fa-spinner fa-spin"></i>
+                                {{ swaggerLoading ? '生成中...' : '生成测试用例' }}
+                            </button>
+                            <button class="btn btn-secondary" @click="clearSwagger">
+                                <i class="fas fa-redo"></i>
+                                清空
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 接口概览 -->
+                    <div v-if="apiSummary && !swaggerLoading" class="card">
+                        <div class="card-title">
+                            <i class="fas fa-info-circle"></i>
+                            接口概览
+                        </div>
+                        <pre style="background:#f8f9fa;padding:16px;border-radius:6px;font-size:13px;white-space:pre-wrap;margin:0;">{{ apiSummary }}</pre>
+                    </div>
+
+                    <!-- 结果区域 -->
+                    <div v-if="swaggerResult || swaggerLoading" class="card">
+                        <div class="result-header">
+                            <div class="result-title">
+                                <i class="fas fa-clipboard-list" style="color:#667eea;margin-right:8px;"></i>
+                                生成结果
+                            </div>
+                            <div v-if="swaggerResult" class="btn-group">
+                                <button class="btn btn-secondary" @click="copySwaggerResult">
+                                    <i class="fas fa-copy"></i>
+                                    复制
+                                </button>
+                                <button class="btn btn-secondary" @click="downloadSwaggerResult">
+                                    <i class="fas fa-download"></i>
+                                    下载Markdown
+                                </button>
+                            </div>
+                        </div>
+
+                        <div v-if="swaggerLoading" class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">AI正在分析接口文档并生成测试用例，请稍候...</div>
+                        </div>
+
+                        <div v-else class="result-content" v-html="renderedSwaggerResult"></div>
+                    </div>
+                </div>
+
+                <!-- 测试数据生成 -->
+                <div v-if="currentPage === 'datagen'">
+                    <h1 class="page-title">测试数据生成</h1>
+                    <p class="page-desc">输入字段描述，AI智能生成各类测试数据，支持JSON/CSV/SQL多种格式</p>
+
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-database"></i>
+                            配置生成参数
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                字段/表结构描述 <span class="required">*</span>
+                            </label>
+                            <textarea
+                                v-model="schemaDesc"
+                                placeholder="请描述需要生成数据的字段，例如：&#10;&#10;用户表user：&#10;- id: 整数，用户ID，自增&#10;- username: 字符串，用户名，3-20位&#10;- email: 字符串，邮箱格式&#10;- phone: 字符串，11位手机号&#10;- age: 整数，年龄，18-60之间&#10;- create_time: 日期时间，创建时间"
+                                style="min-height: 180px;"
+                            ></textarea>
+                            <div class="examples">
+                                <span class="example-tag" @click="fillSchemaExample('user')">用户表示例</span>
+                                <span class="example-tag" @click="fillSchemaExample('order')">订单表示例</span>
+                                <span class="example-tag" @click="fillSchemaExample('product')">商品表示例</span>
+                            </div>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 20px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label">数据条数</label>
+                                <input
+                                    type="number"
+                                    v-model.number="dataCount"
+                                    min="1"
+                                    max="100"
+                                    style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:14px;"
+                                >
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label">数据类型</label>
+                                <select
+                                    v-model="dataGenType"
+                                    style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:14px;background:white;"
+                                >
+                                    <option value="mixed">混合数据（推荐）</option>
+                                    <option value="normal">仅正常数据</option>
+                                    <option value="boundary">仅边界值</option>
+                                    <option value="invalid">仅异常数据</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label class="form-label">输出格式</label>
+                                <select
+                                    v-model="dataFormat"
+                                    style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:14px;background:white;"
+                                >
+                                    <option value="json">JSON格式</option>
+                                    <option value="csv">CSV格式</option>
+                                    <option value="sql">SQL INSERT语句</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="btn-group">
+                            <button class="btn btn-primary" @click="generateTestData" :disabled="dataLoading || !schemaDesc.trim()">
+                                <i v-if="!dataLoading" class="fas fa-magic"></i>
+                                <i v-else class="fas fa-spinner fa-spin"></i>
+                                {{ dataLoading ? '生成中...' : '生成测试数据' }}
+                            </button>
+                            <button class="btn btn-secondary" @click="clearDataGen">
+                                <i class="fas fa-redo"></i>
+                                清空
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 结果区域 -->
+                    <div v-if="dataResult || dataLoading" class="card">
+                        <div class="result-header">
+                            <div class="result-title">
+                                <i class="fas fa-database" style="color:#667eea;margin-right:8px;"></i>
+                                生成结果
+                            </div>
+                            <div v-if="dataResult" class="btn-group">
+                                <button class="btn btn-secondary" @click="copyDataResult">
+                                    <i class="fas fa-copy"></i>
+                                    复制
+                                </button>
+                                <button class="btn btn-secondary" @click="downloadDataResult">
+                                    <i class="fas fa-download"></i>
+                                    下载文件
+                                </button>
+                            </div>
+                        </div>
+
+                        <div v-if="dataLoading" class="loading">
+                            <div class="spinner"></div>
+                            <div class="loading-text">AI正在生成测试数据，请稍候...</div>
+                        </div>
+
+                        <div v-else>
+                            <pre style="background:#282c34;color:#abb2bf;padding:20px;border-radius:6px;font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:0;">{{ dataResult }}</pre>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 测试执行页面 -->
+                <div v-if="currentPage === 'testrunner'">
+                    <h2 class="page-title">接口自动化测试框架</h2>
+                    <p class="page-desc">基于Pytest二次封装的企业级自动化测试框架，一键执行测试用例，自动生成Allure可视化报告</p>
+
+                    <!-- 状态卡片 -->
+                    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px;">
+                        <div class="card" style="margin:0;padding:20px;text-align:center;">
+                            <div style="font-size:28px;color:#52c41a;margin-bottom:8px;"><i class="fas fa-check-circle"></i></div>
+                            <div style="font-size:24px;font-weight:600;color:#52c41a;">{{ testResult?.passed || 0 }}</div>
+                            <div style="color:#666;font-size:13px;">通过</div>
+                        </div>
+                        <div class="card" style="margin:0;padding:20px;text-align:center;">
+                            <div style="font-size:28px;color:#ff4d4f;margin-bottom:8px;"><i class="fas fa-times-circle"></i></div>
+                            <div style="font-size:24px;font-weight:600;color:#ff4d4f;">{{ testResult?.failed || 0 }}</div>
+                            <div style="color:#666;font-size:13px;">失败</div>
+                        </div>
+                        <div class="card" style="margin:0;padding:20px;text-align:center;">
+                            <div style="font-size:28px;color:#faad14;margin-bottom:8px;"><i class="fas fa-minus-circle"></i></div>
+                            <div style="font-size:24px;font-weight:600;color:#faad14;">{{ testResult?.skipped || 0 }}</div>
+                            <div style="color:#666;font-size:13px;">跳过</div>
+                        </div>
+                        <div class="card" style="margin:0;padding:20px;text-align:center;">
+                            <div style="font-size:28px;color:#1890ff;margin-bottom:8px;"><i class="fas fa-list-alt"></i></div>
+                            <div style="font-size:24px;font-weight:600;color:#1890ff;">{{ testResult?.total || 0 }}</div>
+                            <div style="color:#666;font-size:13px;">总用例数</div>
+                        </div>
+                    </div>
+
+                    <!-- 控制面板 -->
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-play-circle"></i>
+                            测试执行控制面板
+                        </div>
+
+                        <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;">
+                            <div class="form-group" style="margin:0;min-width:200px;">
+                                <label class="form-label">选择测试范围</label>
+                                <select v-model="testType" style="width:100%;padding:10px 12px;border:1px solid #d9d9d9;border-radius:6px;font-size:14px;">
+                                    <option value="all">全部用例</option>
+                                    <option value="demo">框架演示用例（推荐）</option>
+                                    <option value="smoke">冒烟测试</option>
+                                    <option value="login">登录模块</option>
+                                    <option value="purchase">采购单模块</option>
+                                </select>
+                            </div>
+
+                            <button @click="runTests" :disabled="testRunning"
+                                    style="padding:10px 24px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;border-radius:6px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:8px;">
+                                <i v-if="testRunning" class="fas fa-spinner fa-spin"></i>
+                                <i v-else class="fas fa-play"></i>
+                                {{ testRunning ? '执行中...' : '开始执行测试' }}
+                            </button>
+
+                            <a v-if="allureReady" href="/allure-report/index.html" target="_blank"
+                               style="padding:10px 24px;background:#52c41a;color:white;text-decoration:none;border-radius:6px;font-size:14px;display:flex;align-items:center;gap:8px;">
+                                <i class="fas fa-chart-bar"></i>
+                                查看Allure报告
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 执行日志 -->
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-terminal"></i>
+                            执行日志
+                            <span v-if="testRunning" style="margin-left:auto;font-size:12px;color:#1890ff;">
+                                <i class="fas fa-spinner fa-spin"></i> 正在执行...
+                            </span>
+                        </div>
+
+                        <div style="background:#1e1e1e;color:#d4d4d4;padding:16px;border-radius:6px;font-family:'Consolas','Monaco',monospace;font-size:13px;line-height:1.6;max-height:400px;overflow-y:auto;" ref="logContainer">
+                            <div v-if="testLogs.length === 0" style="color:#888;">等待执行测试...</div>
+                            <div v-for="(log, index) in testLogs" :key="index"
+                                 :style="{color: log.includes('PASSED') ? '#4ec9b0' : log.includes('FAILED') ? '#f44747' : log.includes('ERROR') ? '#f44747' : '#d4d4d4'}">
+                                {{ log }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 框架特性 -->
+                    <div class="card">
+                        <div class="card-title">
+                            <i class="fas fa-star"></i>
+                            框架特性
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;">
+                            <div style="padding:16px;background:#f6f8fa;border-radius:6px;">
+                                <h4 style="margin-bottom:8px;color:#333;"><i class="fas fa-check" style="color:#52c41a;margin-right:8px;"></i>统一请求封装</h4>
+                                <p style="color:#666;font-size:13px;margin:0;">自动处理base_url、超时、鉴权token，自动记录请求/响应日志</p>
+                            </div>
+                            <div style="padding:16px;background:#f6f8fa;border-radius:6px;">
+                                <h4 style="margin-bottom:8px;color:#333;"><i class="fas fa-check" style="color:#52c41a;margin-right:8px;"></i>统一断言方法</h4>
+                                <p style="color:#666;font-size:13px;margin:0;">封装状态码、JSON字段、响应时间等常用断言，用例更简洁</p>
+                            </div>
+                            <div style="padding:16px;background:#f6f8fa;border-radius:6px;">
+                                <h4 style="margin-bottom:8px;color:#333;"><i class="fas fa-check" style="color:#52c41a;margin-right:8px;"></i>Allure报告集成</h4>
+                                <p style="color:#666;font-size:13px;margin:0;">自动记录测试步骤、请求附件、失败截图，可视化测试报告</p>
+                            </div>
+                            <div style="padding:16px;background:#f6f8fa;border-radius:6px;">
+                                <h4 style="margin-bottom:8px;color:#333;"><i class="fas fa-check" style="color:#52c41a;margin-right:8px;"></i>多环境支持</h4>
+                                <p style="color:#666;font-size:13px;margin:0;">支持dev/test/prod多环境切换，配置统一管理</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI测试方法论页面 -->
+                <div v-if="currentPage === 'aimethod'">
+                    <h2 style="margin-bottom:24px;"><i class="fas fa-lightbulb" style="color:#667eea;margin-right:12px;"></i>AI测试方法论</h2>
+                    <div style="display:flex;gap:24px;">
+                        <!-- 文章列表 -->
+                        <div style="width:240px;flex-shrink:0;">
+                            <div style="background:#fff;border-radius:12px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,0.06);">
+                                <h4 style="margin:0 0 16px 0;color:#333;font-size:15px;">文章目录</h4>
+                                <div 
+                                    v-for="(article, idx) in articles" 
+                                    :key="idx"
+                                    @click="currentArticle = idx"
+                                    :style="{
+                                        padding:'12px',
+                                        borderRadius:'8px',
+                                        cursor:'pointer',
+                                        marginBottom:'8px',
+                                        background: currentArticle === idx ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#f6f8fa',
+                                        color: currentArticle === idx ? '#fff' : '#333'
+                                    }"
+                                >
+                                    <div style="font-weight:500;font-size:14px;">{{article.title}}</div>
+                                    <div style="font-size:12px;margin-top:4px;opacity:0.8;">{{article.desc}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 文章内容 -->
+                        <div style="flex:1;background:#fff;border-radius:12px;padding:32px;box-shadow:0 2px 12px rgba(0,0,0,0.06);max-height:calc(100vh - 120px);overflow-y:auto;line-height:1.8;">
+                            <div v-html="renderedArticle"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+
+        createApp({
+            setup() {
+                const currentPage = ref('home');
+                const requirement = ref('');
+                const result = ref('');
+                const loading = ref(false);
+                const currentArticle = ref(0);
+
+                // 知识库文章
+                const articles = ref([
+                    {
+                        title: "01 基础概念与使用指南",
+                        desc: "AI测试核心概念与场景评分",
+                        content: `# AI测试实践指南（一）：基础概念与使用指南
+
+> 本文面向测试工程师，用最通俗的语言拆解AI测试相关的核心概念，结合实际工作经验给出场景化使用建议，帮你避开AI使用的坑。
+
+---
+
+## 一、核心基础概念：先搞懂AI是什么
+
+很多人觉得AI很神秘，其实拆解开来就是几个核心组件的组合，理解了这些概念，你就知道AI能做什么、不能做什么。
+
+### 1. LLM（大语言模型，Large Language Model）
+**通俗理解：AI的"大脑"**
+- 代表产品：豆包、DeepSeek、ChatGPT、Claude等
+- 工作原理：通过海量文本训练，学会了"接话"的规律，根据你给的指令（Prompt）生成通顺、符合逻辑的回答
+- 关键特性：
+  - **上下文感知**：每轮对话前会浏览历史消息（Context），保证对话连贯性
+  - **上下文窗口限制**：对话太长会超出模型的记忆容量，早期信息会被压缩甚至遗忘——这就是有时候"AI突然变傻"的原因
+  - **本质是概率生成**：所有回答都是基于概率预测"下一个字是什么"，不是真的"理解"了内容
+
+### 2. RAG（检索增强生成，Retrieval-Augmented Generation）
+**通俗理解：给AI装"外接知识库"**
+- 解决的问题：LLM的知识有截止日期，而且容易"胡说八道"
+- 工作原理：
+  1. 先把你的文档、业务知识、历史用例等存在向量数据库里
+  2. 提问时先检索和问题语义最相关的内容
+  3. 把检索到的内容和问题一起发给LLM，让它基于给定资料回答
+- 效果：大幅提升回答的准确性，减少幻觉，但不能100%避免AI胡说
+
+### 3. Agent（智能体）
+**通俗理解：给AI装"手和脚"**
+- 如果说LLM是只能动嘴的大脑，Agent就是能动手干活的智能体
+- 核心能力：可以调用各种工具完成复杂任务，比如：
+  - 读写本地文件
+  - 操作浏览器/桌面软件
+  - 调用API接口
+  - 执行命令行
+  - 多步骤推理规划
+- 代表产品：各类AI助手、自动化Agent框架
+
+### 4. Skills（技能/提示词工程）
+**通俗理解：给AI写"岗位说明书"**
+- AI本身不懂你的业务，你可以通过规范的格式、步骤、示例，写一份给AI看的操作指南
+- 本质是结构化的Prompt，告诉AI：
+  - 你的角色是什么（比如"你是一个资深测试工程师"）
+  - 要做什么任务
+  - 按什么步骤做
+  - 输出什么格式
+  - 有哪些注意事项
+- 好的Skill可以让AI输出质量提升几个档次，是普通人用好AI最核心的技能
+
+---
+
+## 二、测试场景AI使用指南：什么场景好用，什么场景坑
+
+结合一线测试工作经验，给常见AI使用场景打个分，帮你少走弯路：
+
+### ✅ 接口验证：⭐⭐⭐⭐（推荐）
+**推荐用法**：
+- 直接把Swagger接口文档、Word接口定义发给AI
+- 它会根据接口规范快速生成覆盖正常/异常/边界场景的测试用例
+- 可以直接生成可执行的Pytest/Requests代码
+- 特别适合接口快速验证、版本迭代回归测试
+
+**注意事项**：
+- 涉及业务逻辑的断言一定要自己检查
+- 注意AI可能会编造不存在的字段或错误码
+- 生成的代码要跑一遍验证，不要直接用
+
+### ⚠️ 业务逻辑用例生成：⭐⭐（不推荐直接用）
+**为什么不好用**：
+- 复杂业务逻辑很容易出现语义理解偏差
+- 没有经过业务训练的通用LLM生成的用例往往大而全但不落地，庞杂冗余，很多不具备可执行性
+- 容易遗漏核心业务场景，反而生成很多没用的边缘用例
+
+**正确用法**：
+- 不要直接让AI"给我写XX功能的测试用例"
+- 通过Skill文档补充完整的业务背景、规则、约束
+- 用结构化的方式约束输入，比如BDD格式（Given-When-Then）
+- 让AI做"用例补充"而不是"用例生成"，你写完核心场景让AI补边界和异常
+
+### 🌟 测试工具开发：⭐⭐⭐⭐⭐（强烈推荐）
+**性价比最高的用法**：
+- 让AI开发测试辅助工具是投入产出比最高的
+- 不管是批量造测试数据、写小工具脚本，还是直接生成测试平台（比如本项目TestAI Suite），AI都是完美的开发伙伴
+- 你只需要说清楚需求，AI就能帮你写代码、调bug、改功能
+- 特别适合测试开发同学提升效率
+
+---
+
+## 三、测试人AI使用最佳实践
+1. **永远做最终审核者**：AI是助手不是替代品，所有输出一定要人工验证，特别是涉及业务逻辑和代码的部分
+2. **给足上下文**：不要让AI猜，把背景、要求、格式、约束、示例说清楚，输出质量会指数级提升
+3. **小步快跑**：复杂任务拆成小步骤让AI做，不要一次性扔一个大需求，容易出问题
+4. **沉淀自己的Skill库**：把常用的提示词、用例模板、代码规范整理成自己的Skill，越用越顺手
+5. **接受不完美**：AI能帮你完成80%的重复工作，剩下20%的核心判断和业务逻辑还是要自己来，这已经能帮你省大量时间了
+`
+                    },
+                    {
+                        title: "02 ECDD测试方法论",
+                        desc: "五阶段测试流程落地指南",
+                        content: `# ECDD测试方法论：从0到1落地测试项目的五阶段流程
+
+---
+
+## 前言：为什么AI时代我们更需要ECDD？
+随着大模型和AI辅助编程（Vibe Coding）的普及，测试工作的效率得到了极大提升：以前写一天的用例，现在AI几分钟就能生成；以前搭一周的自动化框架，现在AI几小时就能跑通。但效率提升的同时，也带来了新的痛点：
+
+### Vibe Coding时代测试的典型痛点
+1. **"上来就干"，范围严重跑偏**
+   拿到需求直接让AI生成用例，写了几百条才发现，要么核心场景没覆盖，要么一半用例测的是这次版本不上的功能，白忙活半天。
+
+2. **没有阶段产物，完全不可追溯**
+   AI生成完用例就直接执行，过一周再问："当时为什么这么测？哪些场景没测？为什么这个bug没发现？"——完全记不清了，连自己都解释不清。
+
+3. **"AI生成的能用就行"，完全没有规范**
+   每次AI生成的用例格式都不一样，有的写前置条件有的不写，有的有预期结果有的没有，用例编号乱七八糟，别说团队协作，自己过两天都看不懂。
+
+4. **"小步快跑"变成"瞎跑"**
+   想到哪测到哪，今天测这个接口明天测那个模块，测了一周不知道进度多少，还有多少没测，什么时候能测完，完全心里没数。
+
+5. **没有质量门禁，全凭"感觉差不多"**
+   没有明确的准出标准，感觉用例都跑过了就上线，结果核心场景漏测，线上出bug才发现。
+
+6. **经验无法沉淀，每次都从零开始**
+   做完一个项目，除了一堆零散的用例什么都没留下，下个项目遇到同样的问题，还是要从头踩坑，AI每次生成的东西也都是新的，没有复用性。
+
+### ECDD就是解决这些问题的
+ECDD不是为了束缚效率，而是给Vibe Coding套上"缰绳"：
+- 既保留AI生成的高效率，又通过分阶段产物保证不跑偏
+- 既灵活快速，又有明确的规范和质量标准
+- 既小步快跑，又全程可控可追溯
+- 做完一个项目沉淀一套模板，下个项目越做越快
+
+---
+
+## 一、ECDD核心思想
+很多测试同学拿到需求就开始写用例，写完就执行，最后出个报告，结果经常出现：
+- 范围没对齐，测了半天发现不是要测的
+- 用例漏了核心场景，bug到线上才发现
+- 没有规范，每个人写的用例格式都不一样
+- 出了问题追溯不到，不知道是用例没覆盖还是执行漏了
+
+ECDD就是解决这些问题的：
+1. **分阶段落地**：把测试拆成Define→Plan→Elaborate→Scope→Implement五个阶段，每个阶段做完评审通过再进下一个
+2. **产物驱动**：每个阶段都有明确的文档产物，不是口头沟通
+3. **全程可追溯**：需求→工作包→用例→执行结果→缺陷，全链路可追溯
+4. **可复用**：模板、规范、流程沉淀下来，下个项目直接用
+
+---
+
+## 二、ECDD五阶段详解
+
+### 第一阶段：Define（定义阶段）—— 先搞清楚"测什么"
+**核心目标**：对齐范围，明确目标，避免做无用功
+**什么时候做**：项目启动后，写用例之前
+**输入**：需求文档、接口文档、项目计划
+**输出产物**：\`测试策略文档（test_strategy.md）\`
+
+#### 这个阶段必须明确的8件事：
+1. **测试目标**：这次测试要达到什么目的？是验证核心功能可用？还是全量回归？还是上线前验收？
+2. **测试范围**：
+   - ✅ In Scope：明确哪些模块、哪些功能、哪些接口要测（比如pet模块的增删改查）
+   - ❌ Out of Scope：更重要！明确哪些这次不测（比如性能、安全、兼容性），避免范围蔓延
+3. **测试类型**：功能测试？接口测试？业务流程测试？异常测试？回归测试？
+4. **测试环境**：地址、依赖、版本、数据准备要求
+5. **准入标准**：什么情况下可以开始测试？（比如开发提测、环境部署完成、接口文档可访问）
+6. **准出标准**：什么情况下可以测试结束上线？（比如用例执行率≥95%、严重bug=0、核心流程全通过）
+7. **风险与应对**：提前识别可能的风险（比如环境不稳定、数据污染、接口和文档不一致），提前想好应对方案
+8. **里程碑计划**：每个阶段的时间节点和负责人
+
+**反例**：上来就写用例，写了一半发现这个功能这次版本不上，白写了。
+
+---
+
+### 第二阶段：Plan（计划阶段）—— 拆分成可执行的工作包
+**核心目标**：把大的测试范围拆成一个个独立可执行的工作包（Work Package），明确优先级和依赖
+**什么时候做**：测试策略评审通过后
+**输入**：测试策略文档、需求/接口文档
+**输出产物**：\`测试工作包清单（test_workpackages.md）\`
+
+#### 工作包拆分原则：
+- 按业务模块拆分，每个工作包对应一个独立的业务模块（比如WP-001宠物模块、WP-002订单模块、WP-003用户模块）
+- 每个工作包大小适中，1-2天可以测完，不要太大也不要太小
+- 明确每个工作包的：
+  - 工作包ID和名称
+  - 覆盖的接口/功能点
+  - 核心业务流程
+  - 依赖关系（比如测订单必须先有用户和宠物）
+  - 优先级（P0/P1/P2）
+
+**为什么要拆工作包？**
+- 可以并行测试，多人协作的时候不会冲突
+- 可以按优先级执行，时间不够的时候先测P0核心包
+- 进度可控，每个工作包完成就有明确的进度
+- 出问题可以快速定位到哪个模块的问题
+
+---
+
+### 第三阶段：Elaborate（细化阶段）—— 把工作包拆成测试点
+**核心目标**：针对每个工作包，细化出具体要测的测试点，明确前置条件、测试数据、退出准则
+**什么时候做**：工作包拆分完成后
+**输入**：工作包清单、详细需求/接口文档
+**输出产物**：\`工作包详情文档（wp/WP-xxx.md）\`
+
+#### 每个工作包需要细化的内容：
+1. **前置条件**：测这个模块之前必须先准备什么？（比如要先登录、要先创建测试数据）
+2. **测试环境要求**：有没有特殊的环境配置？
+3. **测试数据准备**：需要提前造什么数据？数据规则是什么？
+4. **测试点清单**：
+   - 正常流程：每个接口的成功场景至少1条
+   - 参数校验：必填项为空、参数类型错误、长度非法
+   - 异常场景：资源不存在、状态冲突、权限不足
+   - 边界场景：刚好等于边界、超过边界、0、空、最大值
+5. **退出准则**：这个工作包测到什么程度算完成？（比如所有测试点覆盖、核心用例全通过、严重bug=0）
+
+**注意**：这个阶段是拆测试点，还不是写详细用例，先把要测的点列全，避免遗漏。
+
+---
+
+### 第四阶段：Scope（规范阶段）—— 统一规则，避免混乱
+**核心目标**：定好所有人都要遵守的规则，避免各写各的，后期维护成本高
+**什么时候做**：开始写用例之前
+**输入**：团队规范、项目要求
+**输出产物**：\`测试规则文档（test_rules.md）\`
+
+#### 需要统一的核心规则：
+1. **用例编号规则**：比如\`TC-WP001-001\`，一看就知道是哪个工作包的第几条用例
+2. **优先级定义**：
+   - P0：核心流程、冒烟用例，阻塞主流程，必须全过
+   - P1：重要功能，影响主要业务，版本必须修复
+   - P2：边缘功能、体验问题，可后续版本修复
+3. **缺陷等级定义**：S1阻塞、S2严重、S3一般、S4建议，每个等级明确标准
+4. **用例格式规范**：用例必须包含哪些字段？（前置条件、步骤、预期结果、优先级、关联接口）
+5. **执行记录规范**：执行结果怎么记？bug怎么关联？日志怎么附？
+6. **命名规范**：用例名称、bug标题、文件命名规则
+
+**为什么这个阶段重要？**
+没有规范的话，10个人写用例有10种格式，后期维护、自动化转换、统计分析根本没法做，规范越早定越好。
+
+---
+
+### 第五阶段：Implement（执行阶段）—— 写用例、执行、闭环
+**核心目标**：按照前面定的范围、计划、规范，落地执行，闭环问题
+**什么时候做**：前面四个阶段都完成，准入标准满足后
+**输入**：前面所有阶段的产物、测试环境
+**输出产物**：
+- 详细测试用例（\`cases/TC-xxx.md\`或自动化用例）
+- 执行日志（\`execution_log.md\`）
+- 缺陷清单（\`bug_list.md\`）
+- 测试报告
+
+#### 执行阶段的核心要求：
+1. **用例可追溯**：每条用例必须关联到对应的工作包和测试点，每条bug必须关联到至少一条用例
+2. **执行记录完整**：执行时间、执行人、结果、失败原因、附件都要记清楚
+3. **缺陷闭环**：每个bug要有状态（新建/修复/验证/关闭），修复后要回归验证
+4. **只追加不修改**：执行日志只追加，不覆盖历史记录，方便回溯
+5. **增量更新**：需求变更的时候，回头更新前面阶段的产物，不要直接改在用例里
+
+---
+
+## 三、ECDD落地最佳实践
+### 1. 小项目可以简化，但不能跳过
+- 个人小项目不用写几十页的文档，但是五个阶段的事情必须做：
+  - Define：想清楚测什么不测什么，5分钟就能列出来
+  - Plan：拆成几个模块，心里有数
+  - Elaborate：列一下要测的点，避免遗漏
+  - Scope：简单定一下用例格式和优先级
+  - Implement：写用例执行
+- 哪怕只是在脑子里过一遍，也比上来就写用例强。
+
+### 2. 模板化，提高效率
+- 每个阶段的文档都做成模板，新项目直接填内容就行，不用每次从头写
+- 我们TestAI Suite项目的知识库就沉淀了这些模板，直接用就行。
+
+### 3. 和AI结合，效率翻倍
+- 每个阶段都可以用AI辅助生成初稿，人来评审修改：
+  - Define阶段：给AI需求文档，让它生成测试策略初稿
+  - Plan阶段：给AI模块清单，让它拆分工作包
+  - Elaborate阶段：给AI接口文档，让它列测试点
+  - Implement阶段：给AI测试点，让它生成详细用例和自动化代码
+- 注意：AI生成的内容一定要人评审，不要直接用。
+
+### 4. 先跑通一个工作包，再扩展
+- 不要一开始就铺所有模块，先选一个核心模块，从Define到Implement完整跑通一遍
+- 跑通了流程、模板、规范都验证过了，再扩展到其他模块，避免走弯路。
+
+---
+
+## 四、ECDD和传统测试流程的区别
+| 对比项 | 传统"上来就写用例" | ECDD五阶段 |
+|--------|-------------------|------------|
+| 范围对齐 | 经常漏测或测多 | 一开始就明确In/Out Scope |
+| 可追溯性 | 用例和需求对不上 | 全链路可追溯 |
+| 规范性 | 每个人写法不一样 | 提前定好统一规则 |
+| 进度可控 | 不知道测到哪了 | 按工作包统计进度 |
+| 可复用性 | 下个项目从头来 | 模板和流程可以复用 |
+| 风险控制 | 出问题才救火 | 提前识别风险有应对 |
+
+---
+
+## 五、快速落地检查清单
+| 待检查项 | 完成勾选 |
+|--------|--------|
+| 有明确的测试策略文档，写清楚了测什么不测什么 | [ ] |
+| 拆分了工作包，明确了优先级和依赖 | [ ] |
+| 每个工作包都列了测试点，没有遗漏核心场景 | [ ] |
+| 定好了用例、缺陷、执行的规范 | [ ] |
+| 用例和工作包、需求可以双向追溯 | [ ] |
+| 执行记录完整，缺陷有闭环 | [ ] |
+| 先跑通了一个核心工作包，再扩展其他模块 | [ ] |
+`
+                    }
+                ]);
+
+                // 示例数据
+                const examples = {
+                    login: `用户登录功能需求：
+
+1. 支持用户名+密码方式登录
+2. 支持手机号+验证码方式登录
+3. 连续5次登录失败，账号锁定30分钟
+4. 支持"记住密码"功能，有效期7天
+5. 登录成功后跳转到首页
+6. 密码错误时提示"用户名或密码错误"，不明确提示哪个错误
+7. 验证码有效期5分钟，且只能使用一次`,
+
+                    order: `电商订单创建功能需求：
+
+1. 用户选择商品后可以创建订单
+2. 支持单个商品和批量商品下单
+3. 订单金额超过500元需要验证支付密码
+4. 库存不足时提示用户并阻止下单
+5. 下单成功后扣减库存、生成订单号
+6. 订单号规则：年月日+6位流水号
+7. 未支付订单30分钟后自动取消并释放库存
+8. 支持优惠券抵扣、积分抵扣`,
+
+                    erp: `ERP系统采购单管理需求：
+
+1. 采购单包含：供应商、物料清单、数量、单价、金额、预计到货日期
+2. 采购单状态：草稿、已提交、已审核、已入库、已关闭
+3. 采购单金额超过10万需要部门经理审批，超过50万需要总经理审批
+4. 采购单审核后才能入库
+5. 入库数量不能超过采购数量的110%
+6. 支持批量导入采购单（Excel格式）
+7. 采购单可以关联请购单
+8. 供应商黑名单的不能创建采购单`
+                };
+
+                // 填充示例
+                const fillExample = (type) => {
+                    requirement.value = examples[type];
+                };
+
+                // 生成测试用例
+                const generateTestCases = async () => {
+                    if (!requirement.value.trim()) return;
+
+                    loading.value = true;
+                    result.value = '';
+
+                    try {
+                        const response = await axios.post('/ai-tools/req2case', {
+                            requirement: requirement.value
+                        });
+                        result.value = response.data.test_cases;
+                    } catch (error) {
+                        result.value = '**生成失败：** ' + (error.response?.data?.detail || error.message);
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                // 渲染Markdown（简单版）
+                const renderedResult = computed(() => {
+                    if (!result.value) return '';
+
+                    let html = result.value
+                        // 标题
+                        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                        // 粗体
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        // 列表
+                        .replace(/^- (.+)$/gm, '<li>$1</li>')
+                        // 代码
+                        .replace(/`(.+?)`/g, '<code>$1</code>')
+                        // 换行
+                        .replace(/\n/g, '<br>');
+
+                    // 简单的表格处理
+                    if (result.value.includes('|')) {
+                        const lines = result.value.split('\n');
+                        let inTable = false;
+                        let tableHtml = '';
+                        let resultLines = [];
+
+                        for (let line of lines) {
+                            if (line.startsWith('|') && line.endsWith('|')) {
+                                if (!inTable) {
+                                    inTable = true;
+                                    tableHtml = '<table>';
+                                }
+                                const cells = line.split('|').filter(c => c.trim());
+                                if (cells.every(c => /^[-:]+$/.test(c.trim()))) {
+                                    // 分隔线，跳过
+                                    continue;
+                                }
+                                const isHeader = tableHtml === '<table>';
+                                tableHtml += '<tr>';
+                                for (let cell of cells) {
+                                    if (isHeader) {
+                                        tableHtml += `<th>${cell.trim()}</th>`;
+                                    } else {
+                                        tableHtml += `<td>${cell.trim()}</td>`;
+                                    }
+                                }
+                                tableHtml += '</tr>';
+                            } else {
+                                if (inTable) {
+                                    tableHtml += '</table>';
+                                    resultLines.push(tableHtml);
+                                    inTable = false;
+                                    tableHtml = '';
+                                }
+                                resultLines.push(line);
+                            }
+                        }
+                        if (inTable) {
+                            tableHtml += '</table>';
+                            resultLines.push(tableHtml);
+                        }
+
+                        html = resultLines.join('\n')
+                            .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                            .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                            .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/^- (.+)$/gm, '<li>$1</li>')
+                            .replace(/`(.+?)`/g, '<code>$1</code>')
+                            .replace(/\n/g, '<br>');
+                    }
+
+                    return html;
+                });
+
+                // 渲染知识库文章
+                const renderedArticle = computed(() => {
+                    const content = articles.value[currentArticle.value].content;
+                    if (!content) return '';
+
+                    let html = content
+                        // 标题
+                        .replace(/^### (.+)$/gm, '<h3 style="margin-top:24px;margin-bottom:12px;color:#333;">$1</h3>')
+                        .replace(/^## (.+)$/gm, '<h2 style="margin-top:32px;margin-bottom:16px;color:#222;padding-bottom:8px;border-bottom:1px solid #eee;">$1</h2>')
+                        .replace(/^# (.+)$/gm, '<h1 style="margin-top:0;margin-bottom:24px;color:#111;">$1</h1>')
+                        // 粗体
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        // 列表
+                        .replace(/^- (.+)$/gm, '<li style="margin-bottom:8px;">$1</li>')
+                        // 代码
+                        .replace(/`(.+?)`/g, '<code style="background:#f6f8fa;padding:2px 6px;border-radius:4px;font-family:monospace;color:#d63384;">$1</code>')
+                        // 引用
+                        .replace(/^> (.+)$/gm, '<blockquote style="border-left:4px solid #667eea;padding:12px 16px;background:#f8f9ff;margin:16px 0;color:#555;border-radius:0 4px 4px 0;">$1</blockquote>')
+                        // 分割线
+                        .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid #eee;margin:24px 0;">')
+                        // 换行
+                        .replace(/\n/g, '<br>');
+
+                    // 简单的表格处理
+                    if (content.includes('|')) {
+                        const lines = content.split('\n');
+                        let inTable = false;
+                        let tableHtml = '';
+                        let resultLines = [];
+
+                        for (let line of lines) {
+                            if (line.startsWith('|') && line.endsWith('|')) {
+                                if (!inTable) {
+                                    inTable = true;
+                                    tableHtml = '<table style="width:100%;border-collapse:collapse;margin:16px 0;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">';
+                                }
+                                const cells = line.split('|').filter(c => c.trim());
+                                if (cells.every(c => /^[-:]+$/.test(c.trim()))) {
+                                    // 分隔线，跳过
+                                    continue;
+                                }
+                                const isHeader = tableHtml === '<table style="width:100%;border-collapse:collapse;margin:16px 0;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">';
+                                tableHtml += '<tr>';
+                                for (let cell of cells) {
+                                    if (isHeader) {
+                                        tableHtml += `<th style="padding:12px 16px;background:#f6f8fa;text-align:left;font-weight:600;border-bottom:2px solid #eee;">${cell.trim()}</th>`;
+                                    } else {
+                                        tableHtml += `<td style="padding:12px 16px;border-bottom:1px solid #f0f0f0;">${cell.trim()}</td>`;
+                                    }
+                                }
+                                tableHtml += '</tr>';
+                            } else {
+                                if (inTable) {
+                                    tableHtml += '</table>';
+                                    resultLines.push(tableHtml);
+                                    inTable = false;
+                                    tableHtml = '';
+                                }
+                                resultLines.push(line);
+                            }
+                        }
+                        if (inTable) {
+                            tableHtml += '</table>';
+                            resultLines.push(tableHtml);
+                        }
+
+                        html = resultLines.join('\n')
+                            .replace(/^### (.+)$/gm, '<h3 style="margin-top:24px;margin-bottom:12px;color:#333;">$1</h3>')
+                            .replace(/^## (.+)$/gm, '<h2 style="margin-top:32px;margin-bottom:16px;color:#222;padding-bottom:8px;border-bottom:1px solid #eee;">$1</h2>')
+                            .replace(/^# (.+)$/gm, '<h1 style="margin-top:0;margin-bottom:24px;color:#111;">$1</h1>')
+                            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/^- (.+)$/gm, '<li style="margin-bottom:8px;">$1</li>')
+                            .replace(/`(.+?)`/g, '<code style="background:#f6f8fa;padding:2px 6px;border-radius:4px;font-family:monospace;color:#d63384;">$1</code>')
+                            .replace(/^> (.+)$/gm, '<blockquote style="border-left:4px solid #667eea;padding:12px 16px;background:#f8f9ff;margin:16px 0;color:#555;border-radius:0 4px 4px 0;">$1</blockquote>')
+                            .replace(/^---$/gm, '<hr style="border:none;border-top:1px solid #eee;margin:24px 0;">')
+                            .replace(/\n/g, '<br>');
+                    }
+
+                    return html;
+                });
+
+                // 清空
+                const clearAll = () => {
+                    requirement.value = '';
+                    result.value = '';
+                };
+
+                // 复制结果
+                const copyResult = () => {
+                    navigator.clipboard.writeText(result.value);
+                    alert('已复制到剪贴板');
+                };
+
+                // 下载结果
+                const downloadResult = () => {
+                    const blob = new Blob([result.value], { type: 'text/markdown' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = '测试用例.md';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                };
+
+                // ========== Swagger转用例相关 ==========
+                const swaggerUrl = ref('');
+                const swaggerContent = ref('');
+                const selectedApis = ref('');
+                const swaggerResult = ref('');
+                const swaggerLoading = ref(false);
+                const apiSummary = ref('');
+
+                // Swagger示例
+                const swaggerExamples = {
+                    petstore: JSON.stringify({
+                        "swagger": "2.0",
+                        "info": {
+                            "title": "PetStore API",
+                            "version": "1.0.0",
+                            "description": "宠物商店示例API"
+                        },
+                        "basePath": "/api",
+                        "paths": {
+                            "/user/login": {
+                                "post": {
+                                    "summary": "用户登录",
+                                    "parameters": [
+                                        {"name": "username", "in": "formData", "type": "string", "required": true, "description": "用户名"},
+                                        {"name": "password", "in": "formData", "type": "string", "required": true, "description": "密码"}
+                                    ],
+                                    "responses": {
+                                        "200": {"description": "登录成功"},
+                                        "401": {"description": "用户名或密码错误"}
+                                    }
+                                }
+                            },
+                            "/pet": {
+                                "post": {
+                                    "summary": "添加宠物",
+                                    "parameters": [
+                                        {"name": "body", "in": "body", "required": true, "schema": {"$ref": "#/definitions/Pet"}}
+                                    ],
+                                    "responses": {
+                                        "200": {"description": "添加成功"},
+                                        "400": {"description": "参数错误"}
+                                    }
+                                },
+                                "get": {
+                                    "summary": "查询宠物列表",
+                                    "parameters": [
+                                        {"name": "status", "in": "query", "type": "string", "description": "宠物状态：available/pending/sold"}
+                                    ],
+                                    "responses": {
+                                        "200": {"description": "查询成功"}
+                                    }
+                                }
+                            }
+                        },
+                        "definitions": {
+                            "Pet": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {"type": "integer", "format": "int64"},
+                                    "name": {"type": "string", "example": "doggie"},
+                                    "status": {"type": "string", "description": "pet status"}
+                                }
+                            }
+                        }
+                    }, null, 2)
+                };
+
+                const fillSwaggerExample = (type) => {
+                    swaggerContent.value = swaggerExamples[type];
+                    swaggerUrl.value = '';
+                };
+
+                // 生成Swagger测试用例
+                const generateSwaggerCases = async () => {
+                    swaggerLoading.value = true;
+                    swaggerResult.value = '';
+                    apiSummary.value = '';
+
+                    try {
+                        const response = await axios.post('/ai-tools/swagger2case', {
+                            swagger_content: swaggerContent.value || undefined,
+                            swagger_url: swaggerUrl.value || undefined,
+                            selected_apis: selectedApis.value || undefined
+                        });
+                        swaggerResult.value = response.data.test_cases;
+                        apiSummary.value = response.data.api_summary;
+                    } catch (error) {
+                        swaggerResult.value = '**生成失败：** ' + (error.response?.data?.detail || error.message);
+                    } finally {
+                        swaggerLoading.value = false;
+                    }
+                };
+
+                // 渲染Swagger结果（复用req2case的渲染逻辑）
+                const renderMarkdown = (text) => {
+                    if (!text) return '';
+
+                    let html = text
+                        .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                        .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                        .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/^- (.+)$/gm, '<li>$1</li>')
+                        .replace(/`(.+?)`/g, '<code>$1</code>')
+                        .replace(/\n/g, '<br>');
+
+                    if (text.includes('|')) {
+                        const lines = text.split('\n');
+                        let inTable = false;
+                        let tableHtml = '';
+                        let resultLines = [];
+
+                        for (let line of lines) {
+                            if (line.startsWith('|') && line.endsWith('|')) {
+                                if (!inTable) {
+                                    inTable = true;
+                                    tableHtml = '<table>';
+                                }
+                                const cells = line.split('|').filter(c => c.trim());
+                                if (cells.every(c => /^[-:]+$/.test(c.trim()))) {
+                                    continue;
+                                }
+                                const isHeader = tableHtml === '<table>';
+                                tableHtml += '<tr>';
+                                for (let cell of cells) {
+                                    if (isHeader) {
+                                        tableHtml += `<th>${cell.trim()}</th>`;
+                                    } else {
+                                        tableHtml += `<td>${cell.trim()}</td>`;
+                                    }
+                                }
+                                tableHtml += '</tr>';
+                            } else {
+                                if (inTable) {
+                                    tableHtml += '</table>';
+                                    resultLines.push(tableHtml);
+                                    inTable = false;
+                                    tableHtml = '';
+                                }
+                                resultLines.push(line);
+                            }
+                        }
+                        if (inTable) {
+                            tableHtml += '</table>';
+                            resultLines.push(tableHtml);
+                        }
+
+                        html = resultLines.join('\n')
+                            .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+                            .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+                            .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+                            .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                            .replace(/^- (.+)$/gm, '<li>$1</li>')
+                            .replace(/`(.+?)`/g, '<code>$1</code>')
+                            .replace(/\n/g, '<br>');
+                    }
+
+                    return html;
+                };
+
+                const renderedSwaggerResult = computed(() => renderMarkdown(swaggerResult.value));
+
+                const clearSwagger = () => {
+                    swaggerUrl.value = '';
+                    swaggerContent.value = '';
+                    selectedApis.value = '';
+                    swaggerResult.value = '';
+                    apiSummary.value = '';
+                };
+
+                const copySwaggerResult = () => {
+                    navigator.clipboard.writeText(swaggerResult.value);
+                    alert('已复制到剪贴板');
+                };
+
+                const downloadSwaggerResult = () => {
+                    const blob = new Blob([swaggerResult.value], { type: 'text/markdown' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = '接口测试用例.md';
+                    a.click();
+                    URL.revokeObjectURL(url);
+                };
+
+                // ========== 测试数据生成相关 ==========
+                const schemaDesc = ref('');
+                const dataCount = ref(10);
+                const dataGenType = ref('mixed');
+                const dataFormat = ref('json');
+                const dataResult = ref('');
+                const dataLoading = ref(false);
+
+                // 字段描述示例
+                const schemaExamples = {
+                    user: `用户表 user：
+- id: 整数，用户ID，自增主键
+- username: 字符串，用户名，长度3-20位，字母数字下划线
+- email: 字符串，邮箱格式，唯一
+- phone: 字符串，11位中国大陆手机号
+- password: 字符串，密码，6-20位，包含字母和数字
+- age: 整数，年龄，范围18-60
+- gender: 字符串，性别，male/female/unknown
+- status: 整数，状态，0=禁用，1=正常，2=待验证
+- create_time: 日期时间，创建时间，格式YYYY-MM-DD HH:mm:ss`,
+
+                    order: `订单表 order：
+- order_id: 字符串，订单号，格式：YYYYMMDD + 6位数字
+- user_id: 整数，用户ID，关联user表
+- total_amount: 小数，订单总金额，保留2位小数，大于0
+- pay_amount: 小数，实付金额，保留2位小数
+- status: 整数，订单状态：0=待支付，1=已支付，2=已发货，3=已完成，4=已取消
+- pay_type: 字符串，支付方式：alipay/wechat/balance
+- receiver_name: 字符串，收货人姓名
+- receiver_phone: 字符串，收货人手机号
+- receiver_address: 字符串，收货地址
+- create_time: 日期时间，下单时间
+- pay_time: 日期时间，支付时间，可为空`,
+
+                    product: `商品表 product：
+- product_id: 整数，商品ID，自增主键
+- product_name: 字符串，商品名称，长度2-100位
+- category_id: 整数，分类ID
+- price: 小数，商品价格，保留2位小数，大于0
+- stock: 整数，库存数量，大于等于0
+- description: 字符串，商品描述，最长500字
+- status: 整数，状态：0=下架，1=上架
+- sales: 整数，销量，大于等于0
+- create_time: 日期时间，创建时间`
+                };
+
+                const fillSchemaExample = (type) => {
+                    schemaDesc.value = schemaExamples[type];
+                };
+
+                // 生成测试数据
+                const generateTestData = async () => {
+                    if (!schemaDesc.value.trim()) return;
+
+                    dataLoading.value = true;
+                    dataResult.value = '';
+
+                    try {
+                        const response = await axios.post('/ai-tools/datagen', {
+                            schema_desc: schemaDesc.value,
+                            count: dataCount.value,
+                            data_type: dataGenType.value,
+                            output_format: dataFormat.value
+                        });
+                        dataResult.value = response.data.test_data;
+                    } catch (error) {
+                        dataResult.value = '生成失败：' + (error.response?.data?.detail || error.message);
+                    } finally {
+                        dataLoading.value = false;
+                    }
+                };
+
+                const clearDataGen = () => {
+                    schemaDesc.value = '';
+                    dataCount.value = 10;
+                    dataGenType.value = 'mixed';
+                    dataFormat.value = 'json';
+                    dataResult.value = '';
+                };
+
+                const copyDataResult = () => {
+                    navigator.clipboard.writeText(dataResult.value);
+                    alert('已复制到剪贴板');
+                };
+
+                const downloadDataResult = () => {
+                    const extMap = { json: 'json', csv: 'csv', sql: 'sql' };
+                    const typeMap = { json: 'application/json', csv: 'text/csv', sql: 'text/plain' };
+                    const ext = extMap[dataFormat.value] || 'txt';
+                    const blob = new Blob([dataResult.value], { type: typeMap[dataFormat.value] || 'text/plain' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `测试数据.${ext}`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                };
+
+                // 测试执行相关
+                const testRunning = ref(false);
+                const testType = ref('all');
+                const testLogs = ref([]);
+                const testResult = ref(null);
+                const allureReady = ref(false);
+
+                const runTests = async () => {
+                    testRunning.value = true;
+                    testLogs.value = ['🚀 开始执行测试...'];
+                    testResult.value = null;
+                    
+                    try {
+                        const response = await axios.post('/test-framework/run', {
+                            test_type: testType.value
+                        });
+                        
+                        testLogs.value = response.data.logs || [];
+                        testResult.value = response.data.result;
+                        allureReady.value = response.data.allure_available || false;
+                        
+                        // 滚动到底部
+                        setTimeout(() => {
+                            const logContainer = document.querySelector('.card:last-of-type > div[style*="background:#1e1e1e"]');
+                            if (logContainer) logContainer.scrollTop = logContainer.scrollHeight;
+                        }, 100);
+                    } catch (error) {
+                        testLogs.value.push('❌ 执行失败: ' + (error.response?.data?.detail || error.message));
+                    } finally {
+                        testRunning.value = false;
+                    }
+                };
+
+                // 页面加载时检查框架状态
+                axios.get('/test-framework/status').then(res => {
+                    allureReady.value = res.data.allure_report_ready;
+                }).catch(() => {});
+
+                return {
+                    currentPage,
+                    // 需求转用例
+                    requirement,
+                    result,
+                    loading,
+                    fillExample,
+                    generateTestCases,
+                    renderedResult,
+                    clearAll,
+                    copyResult,
+                    downloadResult,
+                    // Swagger转用例
+                    swaggerUrl,
+                    swaggerContent,
+                    selectedApis,
+                    swaggerResult,
+                    swaggerLoading,
+                    apiSummary,
+                    fillSwaggerExample,
+                    generateSwaggerCases,
+                    renderedSwaggerResult,
+                    clearSwagger,
+                    copySwaggerResult,
+                    downloadSwaggerResult,
+                    // 测试数据生成
+                    schemaDesc,
+                    dataCount,
+                    dataGenType,
+                    dataFormat,
+                    dataResult,
+                    dataLoading,
+                    fillSchemaExample,
+                    generateTestData,
+                    clearDataGen,
+                    copyDataResult,
+                    downloadDataResult,
+                    // 测试执行
+                    testRunning,
+                    testType,
+                    testLogs,
+                    testResult,
+                    allureReady,
+                    runTests,
+                    // 知识库
+                    currentArticle,
+                    articles,
+                    renderedArticle
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
