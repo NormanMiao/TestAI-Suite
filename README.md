@@ -1,213 +1,161 @@
-# TestAI Suite - AI驱动的企业级测试平台
+# TestAI Suite
+AI驱动的企业级测试工具集，一站式测试平台，可直接用于测试开发能力展示。
 
-> 一站式AI测试解决方案，集AI测试用例生成、自动化测试框架、性能测试方案、测试知识库于一体
+## ✨ 核心功能
+### 🤖 AI测试工具
+- **需求转测试用例**：输入需求描述，AI自动生成标准Markdown格式测试用例
+- **Swagger转测试用例**：支持Swagger JSON/URL自动拉取，一键生成接口测试用例
+- **测试数据生成**：支持自定义数据量、数据类型（正常/边界/异常）、输出格式（JSON/CSV/SQL）
 
-## ✨ 项目亮点
+### 🧪 自动化测试框架
+基于Pytest二次封装的企业级通用测试框架，框架与业务完全解耦：
+- ✅ 自动用例发现：自动扫描测试目录，识别测试文件、标记、用例
+- ✅ 灵活执行：支持多文件选择、标记筛选、关键字筛选、失败重跑
+- ✅ 统一封装：HTTP客户端、统一断言、自动日志、Allure步骤自动记录
+- ✅ 可视化报告：执行完自动生成Allure可视化测试报告
+- ✅ AI报告总结：执行完AI自动分析结果，生成专业测试总结（概览/失败分析/风险/建议）
 
-- 🤖 **AI驱动**：基于大模型的测试用例智能生成，需求文档一键转结构化用例
-- 🧪 **完整框架**：企业级自动化测试框架，支持接口、UI多类型测试
-- ⚡ **性能测试**：分布式性能压测方案，实时监控与瓶颈分析
-- 📚 **知识沉淀**：内置测试方法论与最佳实践知识库
-- 🎯 **真实场景验证**：已在ERP系统中落地验证，开箱即用
-
-## 🛠️ 技术栈
-
-| 分类 | 技术 |
-|------|------|
-| **后端框架** | Python + FastAPI |
-| **大模型** | 字节跳动豆包大模型（Doubao） |
-| **测试框架** | Pytest + Allure |
-| **性能测试** | Locust |
-| **前端** | Vue3 + Axios |
-| **数据处理** | Pandas + OpenPyXL |
-| **部署** | Uvicorn |
+### 📚 测试知识库
+- AI测试基础概念与最佳实践
+- ECDD五阶段测试方法论（Define->Plan->Elaborate->Scope->Implement）
 
 ## 📁 项目结构
-
 ```
 TestAI-Suite/
-├── ai_platform/              # 🎯 AI测试工具平台（Web应用）
-│   ├── backend/
-│   │   ├── api/              # API路由层
-│   │   │   ├── ai_tools/     # AI测试工具相关接口
-│   │   │   └── test_framework/  # 测试框架相关接口
-│   │   ├── core/             # 核心模块
-│   │   │   ├── config.py     # 配置管理
-│   │   │   └── llm_client.py # 大模型客户端封装
-│   │   ├── services/         # 业务逻辑层
-│   │   ├── prompts/          # Prompt模板库
-│   │   └── main.py           # FastAPI应用入口
-│   └── frontend/             # 前端页面
-│       └── index.html        # 单页应用
-│
-├── test_framework/           # 🧪 通用自动化测试框架
-│   ├── common/               # 公共基类与工具
-│   │   ├── base_api.py       # API测试基类
-│   │   ├── base_ui.py        # UI测试基类
-│   │   └── utils.py          # 工具函数集合
-│   ├── config/               # 配置文件
-│   │   ├── config.yaml       # 多环境配置
-│   │   └── conftest.py       # Pytest配置
-│   ├── data/                 # 测试数据
-│   └── utils/                # 辅助工具
-│
-├── erp_tests/                # 🏢 ERP系统测试项目（框架演示）
-│   ├── tests/                # 测试用例
-│   │   ├── api/              # 接口测试用例
-│   │   └── ui/               # UI测试用例
-│   ├── data/                 # ERP专属测试数据
-│   └── reports/              # 测试报告输出
-│
-├── performance/              # ⚡ 性能测试
-│   ├── locustfile.py         # Locust压测脚本
-│   └── reports/              # 性能测试报告
-│
-├── docs/                     # 📚 测试知识库
-│   ├── methodology/          # 测试方法论
-│   ├── ai_testing/           # AI测试实践指南
-│   └── performance/          # 性能测试指南
-│
-├── examples/                 # 📝 示例文件
-│
-├── requirements.txt          # Python依赖
-├── README.md                 # 项目说明
-└── .gitignore                # Git忽略配置
+├── docs/
+│   ├── ai_testing/
+│   │   ├── 01-基础概念与使用指南.md
+│   │   └── 02-ECDD测试方法论.md
+│   ├── methodology/
+│   │   └── README.md
+│   └── performance/
+
+├── examples/
+│   ├── data/
+
+│   ├── reports/
+
+│   ├── tests/
+│   │   ├── api/
+│   │   │   ├── test_demo.py
+│   │   │   ├── test_login.py
+│   │   │   └── test_purchase.py
+│   │   └── ui/
+
+│   ├── conftest.py
+│   └── pytest.ini
+├── performance/
+│   └── locustfile.py
+├── reports/
+
+├── scripts/
+│   └── update_docs.py
+├── testai/
+│   ├── cli/
+
+│   ├── core/
+│   │   ├── __init__.py
+│   │   ├── assertions.py
+│   │   ├── base_api.py
+│   │   ├── client.py
+│   │   ├── config.py
+│   │   ├── logger.py
+│   │   └── test_discovery.py
+│   ├── plugins/
+
+│   ├── web/
+│   │   ├── backend/
+│   │   │   ├── api/
+│   │   │   │   ├── ai_tools/
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── datagen.py
+│   │   │   │   │   ├── req2case.py
+│   │   │   │   │   └── swagger2case.py
+│   │   │   │   ├── test_framework/
+│   │   │   │   │   └── runner.py
+│   │   │   │   └── __init__.py
+│   │   │   ├── core/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── config.py
+│   │   │   │   └── llm_client.py
+│   │   │   ├── prompts/
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── datagen.py
+│   │   │   │   ├── req2case.py
+│   │   │   │   └── swagger2case.py
+│   │   │   ├── __init__.py
+│   │   │   └── main.py
+│   │   └── frontend/
+│   │       └── index.html
+│   └── __init__.py
+├── user_tests/
+│   ├── conftest.py
+│   └── test_example.py
+├── .gitignore
+├── config.yaml
+├── README.md
+└── requirements.txt
 ```
 
 ## 🚀 快速开始
-
 ### 环境要求
+- Python 3.10+
+- Java 8+（Allure报告依赖）
+- Allure命令行（已通过winget安装）
 
-- Python 3.9+
-- pip
-
-### 安装依赖
-
-```bash
-# 创建虚拟环境（推荐）
+### 1. 安装依赖
+```powershell
+# 创建虚拟环境
 python -m venv venv
-
 # 激活虚拟环境
-# Windows:
-venv\Scripts\activate
-# Linux/Mac:
-source venv/bin/activate
-
+.\venv\Scripts\Activate.ps1
 # 安装依赖
 pip install -r requirements.txt
+# 安装失败重跑插件
+pip install pytest-rerunfailures
 ```
 
-### 配置API Key
+### 2. 启动服务
+```powershell
+# 直接启动（不需要激活虚拟环境）
+.\venv\Scripts\python.exe -m uvicorn testai.web.backend.main:app --host 0.0.0.0 --port 8080
+```
 
-编辑 `ai_platform/backend/core/config.py`，填入你的豆包API Key：
+### 3. 访问平台
+打开浏览器访问：http://localhost:8080
+- 健康检查：http://localhost:8080/health
+- Allure报告地址：http://localhost:8080/allure-report/index.html
 
+## 📝 使用说明
+### 编写测试用例
+在`user_tests/`目录下创建`test_*.py`文件，按Pytest规范写用例即可，框架会自动识别：
 ```python
-ARK_API_KEY = "your-api-key-here"
-ARK_ENDPOINT_ID = "doubao-pro-32k"  # 或你的推理接入点ID
+import allure
+from testai.core import client, assertions
+
+@allure.feature("示例模块")
+class TestExample:
+    @allure.title("GET请求示例")
+    def test_get_example(self):
+        with allure.step("发送请求"):
+            resp = client.get("/get", params={"key": "value"})
+        with allure.step("断言结果"):
+            assertions.assert_status_code(resp, 200)
+            assertions.assert_response_time(resp, 10000)
 ```
 
-### 启动AI平台服务
+### 执行测试
+1. 打开「自动化测试」->「接口自动化执行」页面
+2. 选择要执行的测试文件（支持多选）
+3. 可选：按标记筛选、关键字筛选、设置失败重跑次数
+4. 点击「开始执行测试」，实时查看执行日志
+5. 执行完可以查看Allure报告，或点击「AI总结报告」获取专业分析
 
-```bash
-python -m uvicorn ai_platform.backend.main:app --host 0.0.0.0 --port 8080
-```
+## 🛠 技术栈
+- **后端**：Python + FastAPI + Pytest + Allure
+- **前端**：Vue3 CDN + Element Plus
+- **AI能力**：豆包大模型（火山引擎方舟API）
+- **其他**：httpx/requests（HTTP请求）、PyYAML（配置）
 
-访问 http://localhost:8080 即可使用Web界面。
-
-### 运行测试框架示例
-
-```bash
-cd erp_tests
-pytest tests/api/ -v --alluredir=reports/allure-results
-```
-
-### 运行性能测试
-
-```bash
-cd performance
-locust -f locustfile.py
-```
-
-## 📦 模块说明
-
-### 1. AI测试工具平台 (ai_platform)
-
-基于Web的可视化测试工具集，目前已实现：
-
-- ✅ **需求转测试用例**：输入需求描述，AI自动生成结构化测试用例
-- 🔄 Swagger转用例（开发中）
-- 🔄 测试用例智能调优（开发中）
-- 🔄 测试数据生成（开发中）
-- 🔄 测试报告总结（开发中）
-
-### 2. 通用测试框架 (test_framework)
-
-企业级自动化测试框架，具备以下特性：
-
-- 分层设计：基类 → 用例 → 数据，清晰解耦
-- 数据驱动：支持YAML/Excel多格式测试数据
-- 多环境支持：开发、测试、生产环境一键切换
-- 丰富断言：内置常用断言方法
-- Allure报告：美观的可视化测试报告
-
-### 3. ERP系统测试 (erp_tests)
-
-基于新页ERP系统的真实测试项目，作为测试框架的演示案例：
-
-- 采购、销售、库存、财务等模块测试
-- 接口自动化测试示例
-- 业务场景集成测试
-
-### 4. 性能测试 (performance)
-
-基于Locust的分布式性能测试方案：
-
-- 多场景压测脚本
-- 实时性能监控
-- 瓶颈分析与优化建议
-
-### 5. 测试知识库 (docs)
-
-沉淀测试方法论与最佳实践：
-
-- 测试设计方法论
-- AI测试实践指南
-- 性能测试优化技巧
-- 自动化测试最佳实践
-
-## 🗺️ 开发路线图
-
-### 第一阶段：基础能力 ✅
-- [x] 项目骨架搭建
-- [x] FastAPI后端服务
-- [x] 前端Web界面
-- [x] 需求转测试用例功能
-
-### 第二阶段：测试框架
-- [ ] 通用测试框架核心
-- [ ] ERP系统接口测试示例
-- [ ] Allure测试报告集成
-- [ ] 测试报告可视化展示
-
-### 第三阶段：性能测试
-- [ ] Locust压测脚本
-- [ ] ERP接口压测Demo
-- [ ] 性能监控图表
-
-### 第四阶段：能力扩展
-- [ ] Swagger转测试用例
-- [ ] 测试用例智能调优
-- [ ] 测试数据生成器
-- [ ] 测试知识库完善
-
-## 📄 License
-
-MIT License
-
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
----
-
-**Made with ❤️ by TestAI Suite Team**
+## 📄 证书
+MIT
