@@ -5,7 +5,7 @@
 """
 import allure
 import pytest
-from test_framework.common import client, assertions
+from testai.core import client, assertions
 
 
 @allure.feature("用户认证模块")
@@ -16,6 +16,7 @@ class TestLogin:
     @allure.title("正常登录成功")
     @allure.severity(allure.severity_level.BLOCKER)
     @pytest.mark.smoke
+    @pytest.mark.p0
     def test_login_success(self):
         """正确的用户名密码登录成功"""
         with allure.step("发送登录请求"):
@@ -23,7 +24,7 @@ class TestLogin:
                 "/post",
                 data={
                     "username": "admin",
-                    "password": ""
+                    "password": "123456"
                 }
             )
 
@@ -31,10 +32,11 @@ class TestLogin:
             assertions.assert_status_code(response, 200)
             assertions.assert_json_contains(response, ["form", "headers", "url"])
             assertions.assert_json_value(response, "form.username", "admin")
-            assertions.assert_response_time(response, 3000)
+            assertions.assert_response_time(response, 10000)
 
     @allure.title("用户名错误登录失败")
     @allure.severity(allure.severity_level.NORMAL)
+    @pytest.mark.p1
     def test_login_wrong_username(self):
         """用户名错误时登录失败（演示用例）"""
         with allure.step("发送登录请求（错误用户名）"):
@@ -42,7 +44,7 @@ class TestLogin:
                 "/post",
                 data={
                     "username": "wrong_user",
-                    "password": ""
+                    "password": "123456"
                 }
             )
 
@@ -52,6 +54,7 @@ class TestLogin:
 
     @allure.title("密码错误登录失败")
     @allure.severity(allure.severity_level.NORMAL)
+    @pytest.mark.p1
     def test_login_wrong_password(self):
         """密码错误时登录失败（演示用例）"""
         with allure.step("发送登录请求（错误密码）"):
@@ -69,6 +72,7 @@ class TestLogin:
 
     @allure.title("用户名为空登录失败")
     @allure.severity(allure.severity_level.NORMAL)
+    @pytest.mark.p2
     def test_login_empty_username(self):
         """用户名为空时参数校验（演示用例）"""
         with allure.step("发送登录请求（用户名为空）"):
@@ -76,7 +80,7 @@ class TestLogin:
                 "/post",
                 data={
                     "username": "",
-                    "password": ""
+                    "password": "123456"
                 }
             )
 

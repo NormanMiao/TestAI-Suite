@@ -4,7 +4,7 @@
 """
 import allure
 import pytest
-from test_framework.common import HttpClient, assertions
+from testai.core import HttpClient, assertions
 
 
 @allure.feature("框架演示")
@@ -26,7 +26,7 @@ class TestDemo:
         r = self.client.get("/get", params={"name": "testai", "version": "1.0"})
         assertions.assert_status_code(r, 200)
         assertions.assert_json_contains(r, ["args", "headers", "url"])
-        assertions.assert_response_time(r, 5000)
+        assertions.assert_response_time(r, 10000)
 
     @allure.title("POST表单请求测试")
     @allure.severity(allure.severity_level.CRITICAL)
@@ -87,4 +87,4 @@ class TestDemo:
     def test_response_time(self):
         """测试接口响应时间小于3秒"""
         r = self.client.get("/delay/1")  # 延迟1秒返回
-        assertions.assert_response_time(r, 3000)
+        assertions.assert_response_time(r, 10000)

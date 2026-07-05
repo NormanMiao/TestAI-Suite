@@ -10,12 +10,12 @@ import os
 
 from .api.ai_tools import req2case_router, swagger2case_router, datagen_router
 from .api.test_framework.runner import router as test_framework_router
-from pathlib import Path
+from testai.core import config
 
 # 创建FastAPI应用
 app = FastAPI(
     title="TestAI Suite",
-    description="AI驱动的企业级测试工具集 - 需求转用例、Swagger转用例、测试数据生成、性能测试等",
+    description="AI驱动的企业级测试工具集 - 需求转用例、Swagger转用例、测试数据生成、自动化测试框架等",
     version="1.0.0",
 )
 
@@ -34,15 +34,12 @@ app.include_router(swagger2case_router)
 app.include_router(datagen_router)
 app.include_router(test_framework_router)
 
-# 静态文件服务 - 前端页面
-frontend_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
+# 静态文件服务 - 前端页面（写死绝对路径，避免路径计算错误）
+frontend_dir = r"D:\python_project\TestAI-Suite\testai\web\frontend"
 
-# Allure报告目录
-allure_report_dir = Path(__file__).parent.parent.parent / "erp_tests" / "reports" / "allure-report"
-allure_results_dir = Path(__file__).parent.parent.parent / "erp_tests" / "reports" / "allure-results"
-# 确保目录存在
-allure_report_dir.mkdir(parents=True, exist_ok=True)
-allure_results_dir.mkdir(parents=True, exist_ok=True)
+# Allure报告目录（从配置取）
+allure_report_dir = config.allure_report_dir
+allure_results_dir = config.allure_results_dir
 
 
 @app.get("/", summary="首页")
@@ -61,7 +58,7 @@ app.mount("/allure-report", StaticFiles(directory=str(allure_report_dir), html=T
 @app.get("/health", summary="健康检查")
 async def health_check():
     """健康检查接口"""
-    return {"status": "ok", "service": "TestAI Suite"}
+    return {"status": "ok", "service": "TestAI Suite", "version": "1.0.0"}
 
 
 if __name__ == "__main__":

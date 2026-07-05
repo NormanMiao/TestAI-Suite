@@ -21,10 +21,9 @@ class HttpClient:
         self.session = requests.Session()
         self.token: Optional[str] = None
 
-        # 默认请求头
+        # 默认请求头（不写死Content-Type，让requests自动处理：data=表单，json=JSON）
         self.session.headers.update({
-            "User-Agent": "TestAI-Suite-TestClient/1.0",
-            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
+            "User-Agent": "TestAI-Suite-TestClient/1.0"
         })
 
     def set_token(self, token: str):

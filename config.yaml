@@ -3,6 +3,9 @@
 
 env: test  # 默认环境：dev/test/prod
 
+# 测试用例目录（用户自己的用例放这里，支持相对/绝对路径）
+test_dir: ./user_tests
+
 environments:
   dev:
     base_url: "http://127.0.0.1:2022"
@@ -28,10 +31,9 @@ environments:
 # 日志配置
 log:
   level: "INFO"
-  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-  file: "logs/test.log"
+  dir: "./logs"
 
 # Allure报告配置
 allure:
-  results_dir: "erp_tests/reports/allure-results"
-  report_dir: "erp_tests/reports/allure-report"
+  results_dir: "./reports/allure-results"
+  report_dir: "./reports/allure-report"
